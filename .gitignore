@@ -1,0 +1,4 @@
+*.o
+*.wad
+**/linux/*
+.vscode
