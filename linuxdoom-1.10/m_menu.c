@@ -1507,12 +1507,6 @@ boolean M_Responder (event_t* ev)
 	S_StartSound(NULL,sfx_swtchx);
 	return true;
     }
-	
-    if (devparm && ch == KEY_F1)
-    {
-	G_ScreenShot ();
-	return true;
-    }
 		
     
     // F-Keys

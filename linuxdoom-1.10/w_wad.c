@@ -438,32 +438,37 @@ W_ReadLump
     int		handle;
 	
     if (lump >= numlumps)
-	I_Error ("W_ReadLump: %i >= numlumps",lump);
+    {
+	    I_Error ("W_ReadLump: %i >= numlumps",lump);
+    }
 
     l = lumpinfo+lump;
 	
-    // ??? I_BeginRead ();
-	
     if (l->handle == -1)
     {
-	// reloadable file, so use open / read / close
-	if ( (handle = open (reloadname,O_RDONLY | O_BINARY)) == -1)
-	    I_Error ("W_ReadLump: couldn't open %s",reloadname);
+        // reloadable file, so use open / read / close
+        if ( (handle = open (reloadname, O_RDONLY | O_BINARY)) == -1)
+        {
+            I_Error ("W_ReadLump: couldn't open %s",reloadname);
+        }
     }
     else
-	handle = l->handle;
+	{
+        handle = l->handle;
+    }
 		
     lseek (handle, l->position, SEEK_SET);
     c = read (handle, dest, l->size);
 
     if (c < l->size)
-	I_Error ("W_ReadLump: only read %i of %i on lump %i",
-		 c,l->size,lump);	
+	{
+        I_Error ("W_ReadLump: only read %i of %i on lump %i", c,l->size,lump);	
+    }
 
     if (l->handle == -1)
-	close (handle);
-		
-    // ??? I_EndRead ();
+    {
+	    close (handle);
+    }
 }
 
 

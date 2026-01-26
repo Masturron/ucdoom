@@ -92,7 +92,6 @@ void D_DoomLoop (void);
 char*		wadfiles[MAXWADFILES];
 
 
-boolean		devparm;	// started game with -devparm
 boolean         nomonsters;	// checkparm of -nomonsters
 boolean         respawnparm;	// checkparm of -respawn
 boolean         fastparm;	// checkparm of -fast
@@ -207,62 +206,73 @@ void D_Display (void)
     boolean			redrawsbar;
 
     if (nodrawers)
-	return;                    // for comparative timing / profiling
+	{
+		return;                    // for comparative timing / profiling
+	}
 		
     redrawsbar = false;
     
     // change the view size if needed
     if (setsizeneeded)
     {
-	R_ExecuteSetViewSize ();
-	oldgamestate = -1;                      // force background redraw
-	borderdrawcount = 3;
+		R_ExecuteSetViewSize ();
+		oldgamestate = -1;                      // force background redraw
+		borderdrawcount = 3;
     }
 
     // save the current screen if about to wipe
     if (gamestate != wipegamestate)
     {
-	wipe = true;
-	wipe_StartScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
+		wipe = true;
+		wipe_StartScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
     }
     else
-	wipe = false;
+	{
+		wipe = false;
+	}
 
     if (gamestate == GS_LEVEL && gametic)
-	HU_Erase();
+	{
+		HU_Erase();
+	}
     
     // do buffered drawing
     switch (gamestate)
     {
-      case GS_LEVEL:
-	if (!gametic)
-	    break;
-	if (automapactive)
-	    AM_Drawer ();
-	if (wipe || (viewheight != 200 && fullscreen) )
-	    redrawsbar = true;
-	if (inhelpscreensstate && !inhelpscreens)
-	    redrawsbar = true;              // just put away the help screen
-	ST_Drawer (viewheight == 200, redrawsbar );
-	fullscreen = viewheight == 200;
-	break;
+      	case GS_LEVEL:
+			if (!gametic)
+			{
+				break;
+			}
+			if (automapactive)
+			{
+				AM_Drawer ();
+			}
+			if (wipe || (viewheight != 200 && fullscreen) )
+			{
+				redrawsbar = true;
+			}
+			if (inhelpscreensstate && !inhelpscreens)
+			{
+				redrawsbar = true;              // just put away the help screen
+			}
+			ST_Drawer (viewheight == 200, redrawsbar );
+			fullscreen = viewheight == 200;
+			break;
 
-      case GS_INTERMISSION:
-	WI_Drawer ();
-	break;
+		case GS_INTERMISSION:
+			WI_Drawer ();
+			break;
 
-      case GS_FINALE:
-	F_Drawer ();
-	break;
+      	case GS_FINALE:
+			F_Drawer ();
+			break;
 
-      case GS_DEMOSCREEN:
-	D_PageDrawer ();
-	break;
+      	case GS_DEMOSCREEN:
+			D_PageDrawer ();
+			break;
     }
-    
-    // draw buffered stuff to screen
-    I_UpdateNoBlit ();
-    
+
     // draw the view directly
     if (gamestate == GS_LEVEL && !automapactive && gametic)
 	R_RenderPlayerView (&players[displayplayer]);
@@ -319,8 +329,8 @@ void D_Display (void)
     // normal update
     if (!wipe)
     {
-	I_FinishUpdate ();              // page flip or blit buffer
-	return;
+		I_FinishUpdate ();              // page flip or blit buffer
+		return;
     }
     
     // wipe update
@@ -330,17 +340,16 @@ void D_Display (void)
 
     do
     {
-	do
-	{
-	    nowtime = I_GetTime ();
-	    tics = nowtime - wipestart;
-	} while (!tics);
-	wipestart = nowtime;
-	done = wipe_ScreenWipe(wipe_Melt
-			       , 0, 0, SCREENWIDTH, SCREENHEIGHT, tics);
-	I_UpdateNoBlit ();
-	M_Drawer ();                            // menu is drawn even on top of wipes
-	I_FinishUpdate ();                      // page flip or blit buffer
+		do
+		{
+		    nowtime = I_GetTime ();
+		    tics = nowtime - wipestart;
+		} while (!tics);
+
+		wipestart = nowtime;
+		done = wipe_ScreenWipe(wipe_Melt , 0, 0, SCREENWIDTH, SCREENHEIGHT, tics);
+		M_Drawer ();                            // menu is drawn even on top of wipes
+		I_FinishUpdate ();                      // page flip or blit buffer
     } while (!done);
 }
 
@@ -617,7 +626,6 @@ void IdentifyVersion (void)
     if (M_CheckParm ("-shdev"))
     {
 	gamemode = shareware;
-	devparm = true;
 	D_AddFile (DEVDATA"doom1.wad");
 	D_AddFile (DEVMAPS"data_se/texture1.lmp");
 	D_AddFile (DEVMAPS"data_se/pnames.lmp");
@@ -628,7 +636,6 @@ void IdentifyVersion (void)
     if (M_CheckParm ("-regdev"))
     {
 	gamemode = registered;
-	devparm = true;
 	D_AddFile (DEVDATA"doom.wad");
 	D_AddFile (DEVMAPS"data_se/texture1.lmp");
 	D_AddFile (DEVMAPS"data_se/texture2.lmp");
@@ -640,7 +647,6 @@ void IdentifyVersion (void)
     if (M_CheckParm ("-comdev"))
     {
 	gamemode = commercial;
-	devparm = true;
 	/* I don't bother
 	if(plutonia)
 	    D_AddFile (DEVDATA"plutonia.wad");
@@ -808,7 +814,6 @@ void D_DoomMain (void)
     nomonsters = M_CheckParm ("-nomonsters");
     respawnparm = M_CheckParm ("-respawn");
     fastparm = M_CheckParm ("-fast");
-    devparm = M_CheckParm ("-devparm");
     if (M_CheckParm ("-altdeath"))
 	deathmatch = 2;
     else if (M_CheckParm ("-deathmatch"))
@@ -870,9 +875,6 @@ void D_DoomMain (void)
     }
     
     printf ("%s\n",title);
-
-    if (devparm)
-	printf(D_DEVSTR);
     
     if (M_CheckParm("-cdrom"))
     {
